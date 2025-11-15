@@ -1,31 +1,49 @@
+const mongoose = require("mongoose");
 const User = require("../models/User");
+const bcrypt = require("bcryptjs");
+
+// Connect to MongoDB (update URI if needed)
+mongoose
+  .connect(process.env.MONGO_URI || "mongodb://localhost:27017/ecommerce", {
+    useNewUrlParser: true,
+    useUnifiedTopology: true,
+  })
+  .then(() => console.log("MongoDB connected"))
+  .catch((err) => console.log("MongoDB connection error:", err));
+
+// Generate hashed passwords
+const adminPassword = bcrypt.hashSync("Admin123", 10);
+const demoPassword = bcrypt.hashSync("Demo123", 10);
 
 const users = [
   {
-    _id: "65b8e564ea5ce114184ccb96",
-    name: "demo user",
-    email: "demo@gmail.com",
-    password:'$2a$10$GH8p5cAsGFEdYsLaSfTQ3e1eUs7KbLmVBltjbX4DDCj2eyO2KW/Ze',
+    name: "Admin User",
+    email: "admin@gmail.com",
+    password: adminPassword,
     isVerified: true,
-    isAdmin: false,
-    __v: 0,
+    isAdmin: true,
   },
   {
-    _id: "65c2526fdcd9253acfbaa731",
-    name: "rishibakshi",
-    email: "demo2@gmail.com",
-    password: '$2a$10$tosjkprqtomSah0VJNyKi.TIv1JU65pl1i1IJ6wUttjYw.ENF99jG',
+    name: "Demo User",
+    email: "demo@gmail.com",
+    password: demoPassword,
     isVerified: true,
     isAdmin: false,
-    __v: 0,
   },
 ];
 
-exports.seedUser = async () => {
+const seedUsers = async () => {
   try {
+    // Clear existing users (optional, for fresh seed)
+    await User.deleteMany({});
+    // Insert users
     await User.insertMany(users);
-    console.log("User seeded successfully");
+    console.log("Users seeded successfully");
+    process.exit(); // exit after seeding
   } catch (error) {
-    console.log(error);
+    console.log("Seeding error:", error);
+    process.exit(1);
   }
 };
+
+seedUsers();
